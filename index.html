@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>立体図形カード</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  :root{--font:'M PLUS Rounded 1c',sans-serif}
+  body{font-family:var(--font);background:linear-gradient(170deg,#F8F0FF 0%,#F0FFF4 50%,#EFF8FF 100%);min-height:100vh}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes cardPop{0%{transform:scale(.86);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes revealPop{0%{transform:scale(.65);opacity:0}50%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .screen{min-height:100vh;padding:0 0 40px}
+  .screen.hidden{display:none}
+  .home-header{text-align:center;padding:36px 16px 20px}
+  .home-header .label{font-size:14px;color:#C4A0E8;font-weight:700;letter-spacing:3px;margin-bottom:4px}
+  .home-header .title{font-size:30px;font-weight:900;color:#444;letter-spacing:2px}
+  .home-header .title .accent{color:#C4A0E8}
+  .home-header .sub{font-size:13px;color:#bbb;margin-top:6px}
+  .home-body{max-width:360px;margin:0 auto;padding:0 20px;animation:fadeUp 0.4s ease}
+  .shape-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:24px}
+  .shape-cell{background:#fff;border-radius:12px;padding:10px 4px 6px;text-align:center;box-shadow:0 2px 8px #C4A0E812}
+  .shape-cell .label{font-size:9px;color:#999;margin-top:3px;font-weight:700}
+  .count-label{text-align:center;font-size:13px;color:#ccc;margin-bottom:14px}
+  .btn-start{width:100%;padding:20px;border-radius:22px;border:none;background:linear-gradient(135deg,#C4A0E8,#8FD694);color:#fff;font-weight:900;font-size:20px;cursor:pointer;font-family:var(--font);box-shadow:0 8px 30px #C4A0E840}
+  .btn-start:active{transform:scale(.97)}
+  /* Card screen */
+  .card-header{text-align:center;padding:20px 16px 12px}
+  .card-header .title{font-size:18px;font-weight:900;color:#555}
+  .card-header .title .accent{color:#C4A0E8}
+  .card-header .back{margin-top:4px;background:none;border:none;color:#ccc;font-size:12px;cursor:pointer;font-family:var(--font)}
+  .card-body{max-width:360px;margin:0 auto;padding:0 20px}
+  .progress-row{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .progress-num{font-size:12px;color:#ccc;font-weight:700;min-width:44px}
+  .progress-track{flex:1;height:7px;background:#ece4f4;border-radius:4px;overflow:hidden}
+  .progress-bar{height:100%;border-radius:4px;transition:width 0.4s ease;background:linear-gradient(90deg,#C4A0E8,#8FD694)}
+  .card{width:100%;border-radius:28px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 24px;user-select:none;animation:cardPop 0.38s cubic-bezier(.34,1.56,.64,1)}
+  .card-question{animation:fadeUp 0.3s ease;text-align:center}
+  .card-question .prompt{margin-top:28px;font-size:17px;color:#ccc;font-weight:700}
+  .card-hint{margin-top:14px;font-size:12px;color:#ddd;background:#f8f0ff;padding:6px 20px;border-radius:20px;display:inline-block}
+  .card-answer{text-align:center;animation:revealPop 0.4s cubic-bezier(.34,1.56,.64,1)}
+  .card-answer .name{font-size:40px;font-weight:900;color:#333;margin-top:18px;letter-spacing:3px}
+  .card-answer .alt{font-size:17px;color:#aaa;margin-bottom:14px}
+  .card-answer .grade{font-size:11px;background:#C4A0E822;color:#C4A0E8;padding:4px 14px;border-radius:20px;font-weight:700}
+  /* Done screen */
+  .done-screen{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .done-emoji{font-size:60px;animation:float 2s ease infinite;margin-bottom:12px}
+  .done-title{font-size:28px;font-weight:900;color:#444;margin-bottom:6px}
+  .done-sub{font-size:15px;color:#aaa;margin-bottom:30px}
+  .done-buttons{display:flex;gap:12px}
+  .btn-again{padding:12px 28px;border-radius:16px;background:#fff;border:2.5px solid #C4A0E8;color:#C4A0E8;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font)}
+  .btn-back{padding:12px 28px;border-radius:16px;border:none;background:linear-gradient(135deg,#C4A0E8,#8FD694);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font);box-shadow:0 4px 16px #C4A0E833}
+  .btn-again:active,.btn-back:active{transform:scale(.95)}
+</style>
+</head>
+<body>
+
+<!-- ===== HOME ===== -->
+<div id="homeScreen" class="screen">
+  <div class="home-header">
+    <div class="label">FLASHCARD</div>
+    <div class="title"><span class="accent">◇</span> 立体図形カード</div>
+    <div class="sub">タップだけで立体の名前をおぼえよう</div>
+  </div>
+  <div class="home-body">
+    <div id="shapeGrid" class="shape-grid"></div>
+    <div class="count-label"><span id="shapeCount"></span> 個の立体図形</div>
+    <button class="btn-start" onclick="startCards()">スタート</button>
+  </div>
+</div>
+
+<!-- ===== CARD ===== -->
+<div id="cardScreen" class="screen hidden">
+  <div class="card-header">
+    <div class="title"><span class="accent">◇</span> 立体図形カード</div>
+    <button class="back" onclick="goHome()">← もどる</button>
+  </div>
+  <div class="card-body">
+    <div class="progress-row">
+      <span id="progressNum" class="progress-num"></span>
+      <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+    </div>
+    <div id="card" class="card" onclick="handleTap()"></div>
+  </div>
+</div>
+
+<!-- ===== DONE ===== -->
+<div id="doneScreen" class="screen hidden done-screen">
+  <div class="done-emoji">🎉</div>
+  <div class="done-title">おしまい！</div>
+  <div id="doneSub" class="done-sub"></div>
+  <div class="done-buttons">
+    <button class="btn-again" onclick="restartCards()">もういちど</button>
+    <button class="btn-back" onclick="goHome()">もどる</button>
+  </div>
+</div>
+
+<script>
+const SHAPES = [
+  { id:1, name:"球", nameAlt:"きゅう", grade:"中学年",
+    svg: c => `<circle cx="55" cy="50" r="40" fill="${c}" stroke="#333" stroke-width="2.5"/><ellipse cx="55" cy="50" rx="40" ry="12" fill="none" stroke="#333" stroke-width="1.2" stroke-dasharray="4,3"/><ellipse cx="55" cy="50" rx="12" ry="40" fill="none" stroke="#333" stroke-width="1.2" stroke-dasharray="4,3" transform="rotate(15,55,50)"/>` },
+  { id:2, name:"直方体", nameAlt:"ちょくほうたい", grade:"高学年",
+    svg: c => `<rect x="12" y="30" width="72" height="55" fill="${c}" stroke="#333" stroke-width="2.5"/><polygon points="12,30 38,12 110,12 84,30" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.7"/><polygon points="84,30 110,12 110,67 84,85" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.5"/>` },
+  { id:3, name:"立方体", nameAlt:"りっぽうたい", grade:"高学年",
+    svg: c => `<rect x="12" y="28" width="65" height="65" fill="${c}" stroke="#333" stroke-width="2.5"/><polygon points="12,28 38,5 103,5 77,28" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.7"/><polygon points="77,28 103,5 103,70 77,93" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.5"/>` },
+  { id:4, name:"三角柱", nameAlt:"さんかくちゅう", grade:"高学年",
+    svg: c => `<polygon points="15,88 55,25 95,88" fill="${c}" stroke="#333" stroke-width="2.5"/><line x1="55" y1="25" x2="80" y2="10" stroke="#333" stroke-width="2.5"/><line x1="95" y1="88" x2="115" y2="70" stroke="#333" stroke-width="2.5"/><polygon points="80,10 115,70 95,88 55,25" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.5"/><line x1="15" y1="88" x2="40" y2="70" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="40" y1="70" x2="80" y2="10" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="40" y1="70" x2="115" y2="70" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/>` },
+  { id:5, name:"四角柱", nameAlt:"しかくちゅう", grade:"高学年",
+    svg: c => `<rect x="15" y="30" width="60" height="60" fill="${c}" stroke="#333" stroke-width="2.5"/><polygon points="15,30 40,12 100,12 75,30" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.7"/><polygon points="75,30 100,12 100,72 75,90" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.5"/>` },
+  { id:6, name:"円柱", nameAlt:"えんちゅう", grade:"高学年",
+    svg: c => `<ellipse cx="58" cy="75" rx="42" ry="14" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.6"/><rect x="16" y="22" width="84" height="53" fill="${c}" stroke="none"/><line x1="16" y1="22" x2="16" y2="75" stroke="#333" stroke-width="2.5"/><line x1="100" y1="22" x2="100" y2="75" stroke="#333" stroke-width="2.5"/><ellipse cx="58" cy="22" rx="42" ry="14" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.85"/>` },
+  { id:7, name:"五角柱", nameAlt:"ごかくちゅう", grade:"高学年",
+    svg: c => `<polygon points="42,19 73,42 61,79 23,79 11,42" fill="${c}" stroke="#333" stroke-width="2.5"/><polygon points="42,19 66,5 97,28 73,42" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.7"/><polygon points="73,42 97,28 85,65 61,79" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.5"/><line x1="23" y1="79" x2="47" y2="65" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="11" y1="42" x2="35" y2="28" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="47" y1="65" x2="85" y2="65" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="47" y1="65" x2="35" y2="28" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="35" y1="28" x2="66" y2="5" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/>` },
+  { id:8, name:"六角柱", nameAlt:"ろっかくちゅう", grade:"高学年",
+    svg: c => `<polygon points="48,14 80,28 80,68 48,82 16,68 16,28" fill="${c}" stroke="#333" stroke-width="2.5"/><polygon points="48,14 72,2 104,16 80,28" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.7"/><polygon points="80,28 104,16 104,56 80,68" fill="${c}" stroke="#333" stroke-width="2.5" fill-opacity="0.5"/><line x1="48" y1="82" x2="72" y2="70" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="16" y1="68" x2="40" y2="56" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="16" y1="28" x2="40" y2="16" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="72" y1="70" x2="104" y2="56" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="72" y1="70" x2="40" y2="56" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="40" y1="56" x2="40" y2="16" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="40" y1="16" x2="72" y2="2" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3"/>` },
+];
+
+const COLORS = ["#C4A0E8","#8FD694","#7EC8E3","#B8A0D8","#6FD6C4","#A0C4E8","#D0A0E0","#80DDB0"];
+
+let index = 0;
+let showName = false;
+
+function makeSVG(shape, color, size) {
+  const h = size * 100 / 120;
+  return `<svg viewBox="0 0 120 100" width="${size}" height="${h}" style="display:block;margin:0 auto">${shape.svg(color)}</svg>`;
+}
+
+// Build home grid
+function buildGrid() {
+  const grid = document.getElementById('shapeGrid');
+  grid.innerHTML = SHAPES.map((s, i) =>
+    `<div class="shape-cell" style="animation:pop 0.3s ease ${i*0.04}s both">
+      ${makeSVG(s, COLORS[i % COLORS.length], 42)}
+      <div class="label">${s.name}</div>
+    </div>`
+  ).join('');
+  document.getElementById('shapeCount').textContent = SHAPES.length;
+}
+
+function show(id) {
+  ['homeScreen','cardScreen','doneScreen'].forEach(s =>
+    document.getElementById(s).classList.toggle('hidden', s !== id)
+  );
+}
+
+function startCards() {
+  index = 0; showName = false;
+  show('cardScreen');
+  renderCard();
+}
+
+function goHome() {
+  index = 0; showName = false;
+  show('homeScreen');
+}
+
+function restartCards() {
+  index = 0; showName = false;
+  show('cardScreen');
+  renderCard();
+}
+
+function updateProgress() {
+  const num = document.getElementById('progressNum');
+  const bar = document.getElementById('progressBar');
+  num.textContent = `${index + 1} / ${SHAPES.length}`;
+  const pct = ((index + (showName ? 1 : 0.5)) / SHAPES.length) * 100;
+  bar.style.width = pct + '%';
+}
+
+function renderCard() {
+  if (index >= SHAPES.length) {
+    document.getElementById('doneSub').textContent = `${SHAPES.length} 個の立体図形を学習しました`;
+    show('doneScreen');
+    return;
+  }
+
+  const shape = SHAPES[index];
+  const color = COLORS[index % COLORS.length];
+  const card = document.getElementById('card');
+
+  if (!showName) {
+    card.style.background = `linear-gradient(160deg, ${color}08, ${color}22)`;
+    card.style.border = `3px solid ${color}44`;
+    card.style.boxShadow = `0 4px 24px ${color}15`;
+    card.style.minHeight = '370px';
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = 'cardPop 0.38s cubic-bezier(.34,1.56,.64,1)';
+    card.innerHTML = `
+      <div class="card-question">
+        ${makeSVG(shape, color, 180)}
+        <div class="prompt">この立体のなまえは？</div>
+        <div class="card-hint">👆 タップで答えをみる</div>
+      </div>`;
+  } else {
+    card.style.background = `linear-gradient(160deg, #fff 40%, ${color}08)`;
+    card.style.border = `3px solid ${color}`;
+    card.style.boxShadow = `0 14px 48px ${color}35`;
+    card.style.minHeight = '330px';
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = 'cardPop 0.38s cubic-bezier(.34,1.56,.64,1)';
+    card.innerHTML = `
+      <div class="card-answer">
+        ${makeSVG(shape, color, 105)}
+        <div class="name">${shape.name}</div>
+        <div class="alt">${shape.nameAlt}</div>
+        <span class="grade">${shape.grade}</span>
+        <div class="card-hint" style="margin-top:22px">👆 タップでつぎへ</div>
+      </div>`;
+  }
+
+  updateProgress();
+}
+
+function handleTap() {
+  if (!showName) {
+    showName = true;
+  } else {
+    showName = false;
+    index++;
+  }
+  renderCard();
+}
+
+buildGrid();
+</script>
+</body>
+</html>
